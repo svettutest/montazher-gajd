@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Монтажёр: гайд</title>
+<meta name="description" content="Пошагово: как поставить агента-монтажёра, дать ему видео или ссылку и получить готовый ролик, даже если вы первый раз видите Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Дизайн-система «Система AI-агентов», светлый вариант (блоки aiagentsystem.site: каталог, вопросы, конструктор) */
+:root {
+  --bg: #eef1f4;
+  --paper: #e9edf0;
+  --cream: #f4efe7;
+  --card: rgba(255,255,255,0.72);
+  --card-solid: #fbfaf7;
+  --line: rgba(21,16,12,0.09);
+  --line-2: rgba(21,16,12,0.16);
+  --ink: #15100c;
+  --ink-2: #0b0c0e;
+  --text: #15100c;
+  --text-mid: rgba(21,16,12,0.68);
+  --text-dim: rgba(21,16,12,0.46);
+  --text-faint: rgba(21,16,12,0.26);
+  --gold: #fdd506;
+  --gold-deep: #e6be00;
+  --gold-rgb: 253,213,6;
+  --cool: #c2ccd2;
+  --cool-rgb: 194,204,210;
+  --red: #f0432e;
+  --red-rgb: 240,67,46;
+  --shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 10px 30px rgba(21,16,12,0.06);
+  --sidebar-w: 280px;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(760px 520px at 82% -6%, rgba(var(--gold-rgb),0.16), transparent 70%),
+    radial-gradient(820px 620px at 100% 100%, rgba(var(--cool-rgb),0.55), transparent 70%),
+    radial-gradient(640px 520px at 18% 70%, rgba(255,255,255,0.7), transparent 70%);
+}
+a { color: var(--ink); text-decoration-color: var(--gold-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; color: inherit; }
+.hl { padding: 0 .16em; border-radius: 6px; background: var(--gold); color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* каркас */
+.layout { position: relative; z-index: 1; min-height: 100vh; }
+.main { margin-left: var(--sidebar-w); padding: 48px 56px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; }
+
+/* меню слева */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); z-index: 200;
+  background: rgba(246,247,249,0.78); border-right: 1px solid var(--line);
+  backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%);
+  display: flex; flex-direction: column; padding: 20px 12px; overflow-y: auto;
+}
+.sidebar-brand { padding: 0 8px 20px; border-bottom: 1px solid var(--line); }
+.topnav { display: inline-flex; align-items: center; padding: 3px; border-radius: 12px; background: var(--ink-2); box-shadow: 0 8px 20px rgba(21,16,12,0.18); font-size: 12px; font-weight: 700; white-space: nowrap; text-decoration: none; color: var(--cream); }
+.topnav-on { padding: 6px 11px; border-radius: 9px; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+.topnav-beam { width: 2px; height: 18px; margin: 0 8px; border-radius: 2px; background: var(--gold); box-shadow: 0 0 10px rgba(var(--gold-rgb),0.7); }
+.topnav-off { padding: 6px 11px 6px 0; color: rgba(244,239,231,0.5); }
+.sidebar-sub { margin-top: 16px; font-size: 12.5px; color: var(--text-mid); }
+.sidebar-progress { margin-top: 12px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.sidebar-progress-bar { height: 100%; background: linear-gradient(90deg, var(--cool), var(--gold-deep)); transition: width .3s ease; }
+.sidebar-nav { padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.nav-back { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 500; color: var(--text-mid); text-decoration: none; }
+.nav-back:hover { background: rgba(255,255,255,0.7); color: var(--text); }
+.nav-group { margin: 14px 12px 4px; font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--text-dim); }
+.nav-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 500; line-height: 1.3; color: var(--text-mid); background: none; border: 1px solid transparent; cursor: pointer; transition: background .2s, color .2s; }
+.nav-item:hover { background: rgba(255,255,255,0.7); color: var(--text); }
+.nav-item.active { background: var(--ink-2); color: var(--cream); box-shadow: 0 8px 20px rgba(21,16,12,0.16); }
+.nav-num { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 500 10px var(--mono); color: var(--text-dim); background: rgba(255,255,255,0.8); border: 1px solid var(--line-2); }
+.nav-item.seen .nav-num { color: var(--ink); border-color: var(--gold-deep); }
+.nav-item.active .nav-num { background: var(--gold); color: var(--ink); border-color: var(--gold); font-weight: 600; }
+.sidebar-foot { margin-top: auto; padding: 20px 8px 0; font: 500 10.5px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); }
+.menu-btn { display: none; position: fixed; top: 14px; left: 16px; z-index: 210; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; background: var(--ink-2); color: var(--cream); border: 0; box-shadow: 0 8px 20px rgba(21,16,12,0.2); font: 600 13px var(--sans); cursor: pointer; }
+.menu-btn span { display: block; width: 14px; height: 1.5px; background: currentColor; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; }
+.menu-btn b { font: 500 11px var(--mono); color: var(--gold); letter-spacing: .08em; }
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(21,16,12,0.35); z-index: 190; backdrop-filter: blur(4px); }
+
+/* карточки */
+.glass { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+/* шапка (первый шаг) */
+.hero { padding: 12px 0 32px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); }
+.eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(var(--gold-rgb),0.25); }
+.hero-title { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6.6vw, 72px); line-height: 1.02; letter-spacing: -0.03em; margin: 16px 0 0; color: var(--ink); }
+.hero-sub { display: block; margin-top: 12px; font-size: clamp(20px, 2.6vw, 28px); line-height: 1.25; letter-spacing: -0.02em; font-weight: 600; color: var(--text-mid); }
+.hero-lead { margin-top: 20px; max-width: 620px; font-size: 16px; color: var(--text-mid); }
+.hero-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+.fact { padding: 16px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.fact-k { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+.fact-v { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+/* полоса шагов */
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 999px; margin-bottom: 20px; }
+.arrow { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink-2); color: var(--cream); font-size: 16px; cursor: pointer; display: grid; place-items: center; transition: transform .2s; }
+.arrow:hover { transform: translateY(-1px); }
+.arrow:disabled { opacity: .2; cursor: default; transform: none; }
+.track { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.track button { flex: 1; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; position: relative; }
+.track button::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; transform: translateY(-50%); border-radius: 3px; background: var(--line-2); transition: background .3s; }
+.track button.seen::before { background: rgba(21,16,12,0.45); }
+.track button.on::before { background: var(--gold); height: 6px; box-shadow: 0 0 0 1px var(--gold-deep); }
+.count { flex: none; font: 500 12px var(--mono); letter-spacing: .08em; color: var(--text-mid); padding-right: 10px; }
+.count b { color: var(--ink); font-weight: 600; }
+
+/* карточка шага */
+.step { padding: 32px; display: grid; gap: 20px; animation: in .45s cubic-bezier(.22,.61,.36,1); }
+@keyframes in { from { opacity: 0; transform: translateY(14px); } }
+.step > * { animation: in .5s cubic-bezier(.22,.61,.36,1) backwards; }
+.step > *:nth-child(2) { animation-delay: .05s; } .step > *:nth-child(3) { animation-delay: .1s; } .step > *:nth-child(4) { animation-delay: .15s; }
+.step > *:nth-child(5) { animation-delay: .2s; } .step > *:nth-child(n+6) { animation-delay: .25s; }
+.step h2 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 3.8vw, 40px); line-height: 1.08; letter-spacing: -0.03em; margin-top: -8px; color: var(--ink); }
+.lead { max-width: 640px; font-size: 16px; color: var(--text-mid); }
+.step p { max-width: 66ch; color: var(--text-mid); font-size: 15px; line-height: 1.7; }
+.step h4 { margin-top: 4px; font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+
+/* действия по порядку */
+.do { list-style: none; display: grid; gap: 10px; counter-reset: d; }
+.do li { counter-increment: d; position: relative; padding: 16px 18px 16px 62px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); font-weight: 600; font-size: 15px; line-height: 1.5; }
+.do li::before { content: counter(d, decimal-leading-zero); position: absolute; left: 16px; top: 13px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 10.5px var(--mono); background: var(--gold); color: var(--ink); }
+.do li small { display: block; margin-top: 4px; font-weight: 400; font-size: 14px; line-height: 1.6; color: var(--text-mid); }
+code { font: 500 .86em var(--mono); background: rgba(21,16,12,0.06); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; word-break: break-word; }
+
+/* сообщение агенту */
+.say { padding: 18px; border-radius: 18px; background: var(--ink-2); display: grid; gap: 12px; box-shadow: 0 14px 34px rgba(21,16,12,0.18); }
+.say .who { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(244,239,231,0.5); }
+.bubble { justify-self: end; max-width: 100%; padding: 14px 16px; border-radius: 14px; background: rgba(var(--gold-rgb),0.12); border: 1px solid rgba(var(--gold-rgb),0.3); color: var(--cream); font-size: 14.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; min-height: 1.6em; }
+.caret { display: inline-block; width: 2px; height: 1.1em; background: var(--gold); vertical-align: -3px; margin-left: 2px; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.copy { justify-self: end; display: inline-flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 999px; border: 0; background: var(--cream); color: var(--ink); font: 700 13px var(--sans); cursor: pointer; transition: transform .2s; }
+.copy:hover { transform: translateY(-1px); }
+.copy i { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; font-style: normal; font-size: 13px; }
+
+/* подсказки */
+.tip, .warn, .why { padding: 16px 18px; border-radius: 16px; font-size: 14.5px; line-height: 1.65; color: var(--text-mid); }
+.tip b, .warn b, .why b { display: block; margin-bottom: 6px; font: 600 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.tip { background: rgba(var(--cool-rgb),0.35); border: 1px solid rgba(var(--cool-rgb),0.9); }
+.warn { background: rgba(var(--red-rgb),0.07); border: 1px solid rgba(var(--red-rgb),0.28); } .warn b { color: #c22e1b; }
+.why { background: rgba(var(--gold-rgb),0.16); border: 1px solid rgba(var(--gold-rgb),0.55); }
+
+/* снимки */
+.shot { display: grid; gap: 10px; }
+.frame { position: relative; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(21,16,12,0.12); }
+.frame.narrow { max-width: 360px; justify-self: center; width: 100%; }
+.frame .box { position: absolute; border: 3px solid var(--gold); border-radius: 12px; pointer-events: none; animation: glow 1.8s infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(var(--gold-rgb),0.3); } }
+.cap { text-align: center; font-size: 12.5px; color: var(--text-dim); }
+
+/* примеры с Pinterest */
+.pins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pins figure { position: relative; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 12px 28px rgba(21,16,12,0.1); aspect-ratio: 3 / 4; }
+.pins img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pins figcaption { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(11,12,14,0.82); color: var(--cream); font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.pins.three figure { aspect-ratio: 4 / 5; }
+.pins figcaption { white-space: nowrap; }
+@media (max-width: 560px) { .pins { grid-template-columns: 1fr 1fr; gap: 10px; } .pins.three { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pins.three figcaption { display: none; } .pins figcaption { font-size: 9px; left: 6px; bottom: 6px; } }
+
+/* сетки и карточки */
+.grid2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.grid4 { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); }
+.need { padding: 20px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.need .t { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 700 17px/1.3 var(--display); letter-spacing: -0.02em; }
+.need .tag { flex: none; padding: 4px 9px; border-radius: 999px; font: 600 9.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; background: var(--gold); color: var(--ink); }
+.need .tag.opt { background: none; color: var(--text-dim); border: 1px solid var(--line-2); }
+.need p { font-size: 14px; }
+.you { padding: 16px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.you .k { justify-self: start; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 10px var(--mono); background: var(--gold); color: var(--ink); }
+.you strong { font: 700 15px/1.3 var(--display); letter-spacing: -0.01em; }
+.you span { font-size: 13px; line-height: 1.5; color: var(--text-mid); }
+.path { display: flex; gap: 16px; align-items: flex-start; margin-top: 8px; }
+.path .big { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 700 22px var(--display); color: var(--cream); background: var(--ink-2); }
+.path strong { display: block; font: 700 18px/1.3 var(--display); letter-spacing: -0.02em; }
+.path p { margin-top: 4px; }
+
+/* терминал */
+.term { border-radius: 16px; overflow: hidden; background: #0b0c0e; border: 1px solid var(--line-2); box-shadow: 0 14px 34px rgba(21,16,12,0.16); }
+.term .top { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: #1c1d22; color: rgba(244,239,231,0.45); font: 500 11px var(--mono); letter-spacing: .08em; }
+.term .top i { width: 10px; height: 10px; border-radius: 50%; background: #45464f; }
+.term .top span { margin-left: 8px; }
+.term pre { padding: 14px 16px; min-height: 150px; color: #e8e3c4; font: 13px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; }
+
+/* частые вопросы, как на aiagentsystem.site */
+.faq { display: grid; gap: 10px; }
+.faq details { border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s; }
+.faq details[open] { border-color: rgba(var(--gold-rgb),0.7); box-shadow: 0 10px 30px rgba(var(--gold-rgb),0.12); }
+.faq summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 14px; font: 700 15.5px/1.35 var(--display); letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); font: 400 17px/1 var(--sans); transition: transform .2s, background .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); background: var(--gold); border-color: var(--gold); }
+.faq details p { padding: 0 18px 16px; font-size: 14.5px; }
+
+/* кнопки внизу */
+.nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); margin-top: 4px; }
+.nav > :only-child { margin-left: auto; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-radius: 999px; border: 0; background: var(--ink-2); color: var(--cream); font: 700 14px var(--sans); text-align: left; cursor: pointer; transition: transform .2s, box-shadow .2s; margin-top: 16px; box-shadow: 0 10px 24px rgba(21,16,12,0.16); }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(21,16,12,0.22); }
+.btn i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font-style: normal; font-size: 15px; }
+.btn-ghost { background: rgba(255,255,255,0.6); color: var(--ink); border: 1px solid var(--line-2); padding: 12px 20px; box-shadow: none; }
+.btn-ghost:hover { background: #fff; box-shadow: none; }
+
+.foot { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-dim); }
+
+/* снимок по размеру картинки */
+.frame.fit { width: fit-content; max-width: 100%; justify-self: center; }
+
+/* агент спрашивает, вы отвечаете */
+.stop { padding: 18px; border-radius: 18px; background: var(--ink-2); color: var(--cream); display: grid; gap: 10px; box-shadow: 0 14px 34px rgba(21,16,12,0.18); }
+.stop .who { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(244,239,231,0.5); }
+.stop .a { padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); font-size: 14.5px; line-height: 1.6; }
+.stop .a b { color: var(--gold); }
+.stop .me { justify-self: end; padding: 10px 14px; border-radius: 14px; background: rgba(var(--gold-rgb),0.14); border: 1px solid rgba(var(--gold-rgb),0.35); font-size: 14.5px; }
+
+/* кадры ролика рядом: было и стало */
+.grid3 { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+.kadry { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.kadry figure { position: relative; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 12px 28px rgba(21,16,12,0.1); aspect-ratio: 9 / 16; }
+.kadry figure.vhod { outline: 3px solid var(--cool); outline-offset: -3px; }
+.kadry figure.vhod img { object-fit: contain; background: #fff; }
+.kadry.shir { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.kadry.shir figure { aspect-ratio: 16 / 9; }
+.kadry img { width: 100%; height: 100%; object-fit: cover; }
+.kadry figcaption { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 3px 8px; border-radius: 999px; background: rgba(11,12,14,0.82); color: var(--cream); font: 500 10px var(--mono); letter-spacing: .06em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* подачи: схема из панели и пример из ролика */
+.manery { display: grid; gap: 12px; }
+.manera { display: grid; grid-template-columns: 110px 110px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line); }
+.manera img { width: 110px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-2); background: #000; }
+.manera img.shir, .manera img.sh { aspect-ratio: auto; object-fit: contain; }
+.manera p { font-size: 14px; }
+.manera p b { display: block; font: 700 16px/1.3 var(--display); color: var(--ink); margin-bottom: 4px; }
+.manera:has(> p:nth-child(2)) { grid-template-columns: 110px 1fr; }
+@media (max-width: 560px) { .manera { grid-template-columns: 80px 80px; } .manera img { width: 80px; } .manera p { grid-column: 1 / -1; } .manera:has(> p:nth-child(2)) { grid-template-columns: 80px 1fr; } .manera:has(> p:nth-child(2)) p { grid-column: auto; } }
+
+/* адаптив */
+@media (max-width: 1100px) { .main { padding: 40px 32px 56px; } }
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform .25s ease; box-shadow: 22px 0 56px rgba(21,16,12,0.18); background: rgba(246,247,249,0.97); }
+  .sidebar.open { transform: none; }
+  .sidebar-overlay.open { display: block; }
+  .menu-btn { display: inline-flex; }
+  .main { margin-left: 0; padding: 72px 16px 48px; }
+  .hero-facts, .grid2 { grid-template-columns: 1fr; }
+  .grid3 { grid-template-columns: 1fr; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .step { padding: 22px 18px; }
+  .bar { gap: 8px; }
+  .arrow { width: 34px; height: 34px; }
+  .nav { flex-direction: column-reverse; align-items: stretch; }
+  .nav .btn { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<style id="tema-4">
+/* 18.11 её правка: гайды в том же стиле, что страница AI-Маркетолога 4.0, только светлая тема.
+   Druk Text Wide капсом в заголовках, Unbounded Light в метках, Geologica в тексте, тонкие линии, прямые углы, лайм точечно. */
+@font-face { font-family: "Druk Wide"; src: url(fonts/DrukTextWideCyr-Black.otf) format("opentype"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url(fonts/Unbounded-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geologica"; src: url(fonts/Geologica-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geologica"; src: url(fonts/Geologica-Regular.ttf) format("truetype"); font-weight: 400 700; font-display: swap; }
+:root {
+  --bg: #efefeb; --paper: #e8e8e3; --cream: #f6f6f2; --card: #f7f7f3; --card-solid: #fafaf7;
+  --line: rgba(10,10,10,0.12); --line-2: rgba(10,10,10,0.26);
+  --ink: #0a0a0a; --ink-2: #0a0a0a; --text: #0a0a0a;
+  --text-mid: rgba(10,10,10,0.66); --text-dim: rgba(10,10,10,0.46); --text-faint: rgba(10,10,10,0.26);
+  --gold: #b8f36b; --gold-deep: #6faa2c; --gold-rgb: 184,243,107;
+  --cool: #cfcfca; --cool-rgb: 207,207,202; --red: #ff4d2e; --red-rgb: 255,77,46;
+  --shadow: none;
+  --display: "Druk Wide", "Arial Black", sans-serif;
+  --sans: "Geologica", system-ui, sans-serif;
+}
+html, body { background: var(--bg) !important; }
+body { font-family: var(--sans) !important; font-weight: 300; color: var(--text); }
+b, strong { font-weight: 400; }
+body::before { background: none !important; }
+body::after { content: ""; position: fixed; inset: -50%; z-index: 300; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: tema-grain 1.2s steps(6) infinite; }
+@keyframes tema-grain { 0%{transform:translate(0,0)} 25%{transform:translate(-4%,3%)} 50%{transform:translate(3%,-5%)} 75%{transform:translate(-6%,-2%)} 100%{transform:translate(0,0)} }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+::selection { background: var(--gold); color: var(--ink); }
+
+/* заголовки как на странице 4.0 */
+h1, .hero-title { font-family: var(--display) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: .004em !important; line-height: .92 !important; }
+h2 { font-family: var(--display) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: .006em !important; line-height: .96 !important; }
+h4 { font-family: var(--sans) !important; font-weight: 400 !important; }
+.eyebrow, .cap, .fact-k, .nav-num, .sidebar-sub { font-family: "Unbounded", var(--sans) !important; font-weight: 300 !important; }
+.eyebrow { letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow::before { border-radius: 50% !important; box-shadow: 0 0 10px rgba(var(--gold-rgb),.9) !important; }
+
+/* карточки: без стекла, теней и скруглений, тонкая линия */
+.glass, .fact, .do li, .need, .you, .faq details, .pins figure, .frame, .bubble, .why, .step, .tip, .warn, .box {
+  border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.glass, .fact, .do li, .need, .you, .faq details, .pins figure, .frame { border: 1px solid var(--line) !important; background: var(--card-solid) !important; }
+.faq details[open] { border-color: var(--ink) !important; box-shadow: none !important; }
+.win, .term, .say, .shot, .site { border-radius: 0 !important; }
+.hl { border-radius: 0 !important; }
+.frame .box { border-radius: 0 !important; border-color: var(--ink) !important; box-shadow: 0 0 0 3px var(--gold) !important; }
+
+/* кнопки и метки: прямые, чёрные, лайм при наведении */
+.btn, .menu-btn, .topnav, .topnav-on, .need .tag, .tag, .copy, .track button, .opt { border-radius: 0 !important; }
+.btn { background: var(--ink) !important; color: #fff !important; transition: background .3s, color .3s; }
+.btn:hover { background: var(--gold) !important; color: var(--ink) !important; }
+.btn i, .copy i, .you .k, .do li::before { border-radius: 0 !important; }
+.need .tag { color: var(--ink) !important; }
+
+/* меню слева */
+.sidebar { background: var(--paper) !important; border-right: 1px solid var(--line) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nav-num { border-radius: 0 !important; }
+.nav-item.active .nav-num { color: var(--ink) !important; }
+.sidebar-progress-bar { background: var(--ink) !important; }
+.sidebar-brand { font-family: var(--display) !important; text-transform: uppercase; letter-spacing: .01em; }
+
+/* терминал и тёмное окно Claude остаются тёмными, акцент лайм */
+.term { background: #0a0a0a !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="img/panel/ramki.js"></script>
+<script>
+const { useState, useEffect, useRef } = React;
+const html = htm.bind(React.createElement);
+const HUB = "https://agents-ai-agent-system.vercel.app/";
+
+function Shot({ src, alt, narrow, cap }) {
+  return html`<div class="shot">
+    <div class=${"frame" + (narrow ? " narrow" : "")}><img src=${src} alt=${alt} loading="lazy" /></div>
+    ${cap && html`<div class="cap">${cap}</div>`}
+  </div>`;
+}
+
+const boxStyle = (b) => ({ left: b.x + "%", top: b.y + "%", width: b.w + "%", height: b.h + "%" });
+
+// Снимок, на котором обведено одно место: куда нажать.
+function Pic({ src, alt, box, narrow, fit, cap }) {
+  return html`<div class="shot">
+    <div class=${"frame" + (narrow ? " narrow" : "") + (fit ? " fit" : "")}><img src=${src} alt=${alt} loading="lazy" />${box && html`<div class="box" style=${boxStyle(box)}></div>`}</div>
+    ${cap && html`<div class="cap">${cap}</div>`}
+  </div>`;
+}
+
+// Сообщение агенту с печатью по буквам и кнопкой «Скопировать».
+function Say({ who = "Вы пишете агенту", text, cmd }) {
+  const [n, setN] = useState(0);
+  const [ok, setOk] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    setN(0);
+    let t, started = false;
+    const go = () => { started = true; t = setInterval(() => setN((x) => (x >= text.length ? (clearInterval(t), x) : x + 2)), 22); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) go(); }, { threshold: .4 });
+    ref.current && io.observe(ref.current);
+    return () => { clearInterval(t); io.disconnect(); };
+  }, [text]);
+  const copy = () => { navigator.clipboard && navigator.clipboard.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1500); }); };
+  return html`<div class="say" ref=${ref}>
+    <div class="who">${who}</div>
+    <div class=${"bubble" + (cmd ? " cmd" : "")}>${text.slice(0, n)}${n < text.length && html`<span class="caret"></span>`}</div>
+    <button class="copy" onClick=${copy}>${ok ? "Скопировано" : "Скопировать"}<i>${ok ? "✓" : "⧉"}</i></button>
+  </div>`;
+}
+
+
+const Tip = ({ t, children }) => html`<div class="tip"><b>${t || "Подсказка"}</b>${children}</div>`;
+const Warn = ({ t, children }) => html`<div class="warn"><b>${t || "Важно"}</b>${children}</div>`;
+const Why = ({ t, children }) => html`<div class="why"><b>${t || "Зачем"}</b>${children}</div>`;
+const A = ({ href, children }) => html`<a href=${href} target="_blank" rel="noopener">${children}</a>`;
+
+// Переписка с агентом: его строки слева, ваши справа.
+const Chat = ({ who, msgs }) => html`<div class="stop"><div class="who">${who}</div>${msgs.map((m, k) => html`<div key=${k} class=${m.a ? "a" : "me"}>${m.t}</div>`)}</div>`;
+
+// Снимок панели: файл и рамка из img/panel (их снимает snimki_paneli.py с живой панели на настоящем ролике).
+const R = (k) => (window.RAMKI || {})[k];
+const Panel = ({ k, alt, cap, box = true }) => html`<${Pic} narrow src=${"img/panel/" + k + ".jpg"} alt=${alt} box=${box ? R(k) : null} cap=${cap} />`;
+// Кадры ролика рядом: было и стало, по подписи под каждым.
+const Kadry = ({ items, cap, shir }) => html`<div class="shot"><div class=${"kadry" + (shir ? " shir" : "")}>${items.map((x, k) => html`<figure key=${k} class=${x.vhod ? "vhod" : ""}><img src=${x.src} alt=${x.t} loading="lazy" /><figcaption>${x.t}</figcaption></figure>`)}</div>${cap && html`<div class="cap">${cap}</div>`}</div>`;
+const P = (n) => "img/primer/" + n + ".jpg";
+
+const REPO = "proagentsai/montazher";
+const USTANOVKA = "Установи мне агента «Монтажёр»: https://github.com/" + REPO + " (доступ у меня есть). Войди в мой GitHub (gh auth login, вход через браузер; нет gh, поставь его готовым файлом с github.com/cli/cli/releases, без Homebrew). Склонируй репозиторий в ~/.claude/skills/montazher (на Windows %USERPROFILE%\\.claude\\skills\\montazher), скачай выпуск biblioteka (gh release download biblioteka -R " + REPO + ") и распакуй оба архива в ~/.claude/skills. Подключи HeyGen для голоса и аватара: в Терминале справа claude mcp add --transport http -s user heygen https://mcp.heygen.com/mcp/v1/ и claude mcp login heygen. Где нужен мой пароль или вход, говори, что мне нажать.";
+
+const STEPS = [
+  {
+    group: "Установка",
+    menu: "Что это и что будет в конце",
+    title: html`Что умеет агент`,
+    lead: "AI-сотрудник, который сам монтирует ролики: ваше видео, рекламу продукта по ссылке, монтаж как в ролике, который вам нравится, в вашем фирменном стиле. Любой формат и любая длина.",
+    body: () => html`
+      <${Kadry} items=${[{ src: P("vhod"), t: "Было: видео с телефона", vhod: 1 }, { src: P("rolik-2"), t: "«выступление»" }, { src: P("rolik-4"), t: "«Дима Тетервак»" }, { src: P("rolik-5"), t: "«автоматизацией»" }, { src: P("rolik-6"), t: "«20 лет»" }]}
+        cap="Рилс: селфи-видео на 18 секунд стало анонсом на 11, в стиле картинки, которую ему дали" />
+      <${Kadry} shir items=${[{ src: P("veb-2"), t: "Вебинар 16:9 из Зума" }, { src: P("rek-3"), t: "Реклама книги по ссылке" }]} cap="И горизонтальные: кусок вебинара и реклама продукта, у которого есть только сайт" />
+      <h4>Как он работает</h4>
+      <ul class="do">
+        <li>Смотрит видео целиком<small>Слова, интонацию, жесты, что в кадре.</small></li>
+        <li>Режет по смыслу<small>Приветствия, дубли, оговорки, пустые паузы. Главное и «почему» оставляет.</small></li>
+        <li>Придумывает одну идею под этот ролик<small>И показывает вам до монтажа: план нарезки и пробу на несколько секунд.</small></li>
+        <li>Рисует графику, ставит субтитры и звуки на слова</li>
+        <li>Сам смотрит готовый ролик как строгий критик<small>Звук, субтитры, обрывы, мелкий текст. Находит брак и чинит до показа.</small></li>
+        <li>Правки принимает словами</li>
+      </ul>
+      <${Tip} t="Сколько времени">Установка 20–40 минут, один раз: программы и библиотека монтажа. Ролик выше агент собрал примерно за полчаса вместе с выбором в панели.<//>`,
+  },
+  {
+    menu: "Что понадобится",
+    title: html`Что понадобится`,
+    lead: "От вас несколько вещей. Всё остальное агент ставит и подключает сам.",
+    body: () => html`
+      <div class="grid2">
+        <div class="need"><div class="t">Компьютер<span class="tag">нужно</span></div><p>Mac с macOS 13 или новее, на чипе M или Intel, или Windows 10 и 11. Свободно от 8 ГБ: агент с библиотекой монтажа занимает около 5. С телефона агент не работает.</p></div>
+        <div class="need"><div class="t">Claude с подпиской<span class="tag">нужно</span></div><p>Pro или выше. Агент смотрит много кадров, для регулярной работы лучше Max. Оплата на claude.ai.</p></div>
+        <div class="need"><div class="t">Приглашение на GitHub<span class="tag">нужно</span></div><p>Придёт письмом. Агент лежит в закрытом репозитории и скачивается только по приглашению.</p></div>
+        <div class="need"><div class="t">HeyGen<span class="tag opt">по желанию</span></div><p>Голос за кадром и говорящая голова. Подходит любой тариф, генерация платная: агент покажет цену и сделает после вашего «да».</p></div>
+      </div>`,
+  },
+  {
+    menu: "Claude и приглашение",
+    title: html`Два дела до старта`,
+    lead: "Поставить Claude и принять приглашение. Руками нужно сделать только это.",
+    body: () => html`
+      <ul class="do">
+        <li>Скачайте Claude: <${A} href="https://claude.ai/download">claude.ai/download<//><small>Приложение для компьютера, а не сайт в браузере: только в нём панель агента открывается справа от чата.</small></li>
+      </ul>
+      <${Pic} src="img/sayty/claude-download.jpg" alt="Страница скачивания Claude" box=${{ x: 40, y: 44, w: 20.5, h: 6.5 }} />
+      <ul class="do" style=${{ counterReset: "d 1" }}>
+        <li>Войдите аккаунтом с подпиской</li>
+        <li>Примите приглашение на GitHub<small>В письме от GitHub кнопка «View invitation», потом «Accept invitation». Нет аккаунта GitHub: зарегистрируйтесь прямо из письма, это бесплатно.</small></li>
+      </ul>
+      <${Warn} t="Письма нет">Проверьте папки «Спам» и «Промоакции». Нет и там: напишите тем, у кого покупали курс.<//>`,
+  },
+  {
+    menu: "Позвать агента",
+    title: html`Позвать агента`,
+    lead: "Одно сообщение в Claude, и агент сам скачает себя, библиотеку монтажа и подключит HeyGen.",
+    body: () => html`
+      <ul class="do">
+        <li>В Claude слева вверху нажмите значок <code>${"</>"}</code>: это Code<small>В обычном чате агент не работает: в Code Claude ставит программы и работает с папками.</small></li>
+      </ul>
+      <${Pic} fit src="img/claude/code-znachok.jpg" alt="Значок Code слева вверху окна Claude" box=${{ x: 54.2, y: 12, w: 6.2, h: 76 }} />
+      <ul class="do" style=${{ counterReset: "d 1" }}>
+        <li>Под полем ввода нажмите на папку и выберите «Documents» («Документы»)<small>Агенту всё равно, откуда его зовут: ролики он кладёт в свою папку Roliki.</small></li>
+      </ul>
+      <${Pic} src="img/claude/papka.jpg" alt="Выбор папки под полем ввода" box=${{ x: 30, y: 13, w: 15, h: 5 }} cap="Новая сессия в Code: под полем ввода папка, над ним список папок" />
+      <ul class="do" style=${{ counterReset: "d 2" }}>
+        <li>Скопируйте сообщение ниже, вставьте в поле и отправьте</li>
+      </ul>
+      <${Say} text=${USTANOVKA} />
+      <${Tip} t="Библиотека монтажа">Футажи, PNG, переходы, звуки: около 2,7 ГБ, качается 10–20 минут, один раз.<//>`,
+  },
+  {
+    menu: "Пароль и «подтвердить»",
+    title: html`Пароль и «подтвердить»`,
+    lead: "Пока агент ставит, от вас несколько простых действий. Он сам скажет, когда какое.",
+    body: () => html`
+      <ul class="do">
+        <li>«Allow» в Claude<small>Claude спрашивает, можно ли агенту запустить команду. Чтобы не спрашивал каждый раз, выберите «Always allow».</small></li>
+        <li>Пароль от компьютера<small>В Терминале справа появится «Password». Щёлкните в Терминал, напечатайте пароль, которым входите в компьютер, и нажмите Enter. Буквы при вводе не видны, так и должно быть. На Маке с Intel, старой macOS и без прав администратора пароль не нужен.</small></li>
+        <li>GitHub в браузере<small>Сам откроется браузер. Вставьте код, который покажет Терминал, и нажмите «Authorize». В браузере должен быть тот аккаунт GitHub, на который пришло приглашение.</small></li>
+        <li>HeyGen в браузере<small>Ещё раз откроется браузер, теперь HeyGen. Войдите и разрешите доступ. Подробно на следующем шаге.</small></li>
+      </ul>
+      <h4>Где Терминал</h4>
+      <p>Не видно Терминала справа: нажмите значок <code>${">_"}</code> в правом верхнем углу окна Claude (на Mac то же делает ⌘J).</p>
+      <${Pic} fit src="img/terminal-znachok.jpg" alt="Значок Терминала справа вверху окна Claude" box=${{ x: 49, y: 2, w: 14, h: 28 }} />`,
+  },
+  {
+    menu: "HeyGen: голос и аватар",
+    title: html`HeyGen`,
+    lead: "HeyGen даёт ролику голос за кадром и говорящую голову. Агент подключает его сам при установке, вам остаётся войти.",
+    body: () => html`
+      <ul class="do">
+        <li>Откроется браузер HeyGen<small>Войдите своим аккаунтом и разрешите доступ. Нет аккаунта: заведите на <${A} href="https://www.heygen.com">heygen.com<//>, подходит любой тариф.</small></li>
+        <li>Терминал напишет «Authenticated with "heygen"»<small>Вход сохранится для всех окон Claude.</small></li>
+      </ul>
+      <${Warn} t="Кнопку Authenticate не нажимать">Если в приложении Claude у HeyGen появится кнопка «Authenticate», не нажимайте её: вход из приложения сбивает вход из Терминала. Нажали: напишите агенту «подключи HeyGen заново через Терминал».<//>
+      <${Tip} t="Деньги">Через Claude тратятся кредиты вашего тарифа HeyGen. Перед каждой генерацией агент называет цену и ждёт вашего «да». Не нужен голос: HeyGen можно не подключать, агент монтирует и без него.<//>`,
+  },
+  {
+    menu: "Первый запуск",
+    title: html`Первый запуск`,
+    lead: "Агент на месте. Поздоровайтесь с ним, и он поставит всё, что нужно для монтажа.",
+    body: () => html`
+      <ul class="do">
+        <li>В Code начните новую сессию</li>
+        <li>Напишите: монтажёр, привет<small>Агент ставит программы для монтажа, 5–15 минут, и сам скажет, когда нужны вы.</small></li>
+      </ul>
+      <${Chat} who="Агент пишет" msgs=${[{ a: 1, t: "Сначала поставлю всё, что нужно для монтажа, это 5–15 минут. Если компьютер спросит пароль, введи его." }]} />
+      <p>Потом агент скажет, что выдан вам лично по лицензии, коротко расскажет, что ему можно дать, и откроет свою панель справа от чата. Установку он больше не повторит.</p>`,
+  },
+  {
+    group: "Что дать агенту",
+    menu: "Три примера",
+    title: html`Три примера, на которых идёт гайд`,
+    lead: "Все три ролика сделал агент. Дальше каждый шаг показан на них: что дали, что выбрали, что вышло.",
+    body: () => html`
+      <h4>1. Рилс из селфи-видео</h4>
+      <${Kadry} items=${[{ src: P("vhod"), t: "Видео 18 с", vhod: 1 }, { src: P("obrazec-stil"), t: "Образец", vhod: 1 }, { src: P("dima"), t: "Фото гостя", vhod: 1 }, { src: P("rolik-1"), t: "Готово" }, { src: P("rolik-4"), t: "Готово" }]} />
+      <p>Дали видео, картинку-образец и фото гостя. Выбрали Reels, вид «Своя дизайн-система» по картинке, подачу «Реши сам». Из 18 секунд стало 11.</p>
+      <h4>2. Вебинар 16:9 из Зума</h4>
+      <${Kadry} shir items=${[{ src: P("veb-vhod"), t: "Кусок Зума 40 с", vhod: 1 }, { src: P("veb-1"), t: "Готово" }, { src: P("veb-3"), t: "Готово" }]} />
+      <p>Дали кусок записи вебинара и словами описали вид: зелёный стиль с картинки и «сделай меня в кружочке». Выбрали YouTube 16:9, подачу «Кружок». Из 40 секунд стало 16: наезд и подсветка на слайде, кружок рядом, субтитры.</p>
+      <h4>3. Реклама продукта по ссылке</h4>
+      <${Kadry} shir items=${[{ src: P("rek-sayt"), t: "Сайт продукта", vhod: 1 }, { src: P("rek-1"), t: "Готово" }, { src: P("rek-2"), t: "Готово" }]} />
+      <p>Видео не было, только ссылка на сайт книги. Отметили голос за кадром, YouTube 16:9. Агент снял сайт, взял с него цвета и шрифты, написал текст озвучки на украинском и показал три пробы разной подачи. Готовый ролик 20 секунд.</p>`,
+  },
+  {
+    menu: "Своё видео",
+    title: html`Своё видео`,
+    lead: "Видео, где вы говорите в камеру: одним файлом или кусками. Длина любая.",
+    body: () => html`
+      <${Panel} k="1-video" alt="Шаг «Даёшь»: видео добавлено" cap="Видео в панели: миниатюра и длина. «+» добавляет ещё кусок" />
+      <ul class="do">
+        <li>В панели «+» под «Своё видео»<small>Или перетащите файл в чат, или напишите, где он лежит: «в Загрузках, IMG_0412.MOV».</small></li>
+        <li>Кусками: агент склеит по порядку имён<small>1, 2, 3 или IMG_0001, IMG_0002.</small></li>
+      </ul>
+      <${Kadry} shir items=${[{ src: P("veb-vhod"), t: "Было: запись Зума", vhod: 1 }, { src: P("veb-1"), t: "Стало: 16:9 с кружком" }]} cap="Любой формат: кусок вебинара из Зума агент смонтировал горизонтально, 40 секунд стали 16" />`,
+  },
+  {
+    menu: "Ссылка на продукт",
+    title: html`Ссылка на продукт`,
+    lead: "Нет своего видео: дайте ссылку на сайт продукта, курса или сервиса. Агент сделает рекламный ролик из настоящих экранов.",
+    body: () => html`
+      <${Shot} src=${P("rek-sayt")} alt="Сайт продукта" cap="Что дали: только ссылку на сайт книги" />
+      <ul class="do">
+        <li>Агент снимает сайт: экраны, тексты, цвета, шрифты</li>
+        <li>Пишет текст озвучки и показывает до записи голоса<small>Голос за кадром через HeyGen или ElevenLabs, после вашего «да».</small></li>
+        <li>Показывает три коротких пробы разной подачи<small>Вы выбираете одну, весь ролик идёт в ней.</small></li>
+      </ul>
+      <${Kadry} shir items=${[{ src: P("rek-proba-A-svet"), t: "Проба 1: светлая" }, { src: P("rek-proba-B-kino"), t: "Проба 2: кино, выбрана" }, { src: P("rek-proba-V-udary"), t: "Проба 3: удары" }]} cap="Три пробы по 5–6 секунд на одном и том же начале ролика" />
+      <${Kadry} shir items=${[{ src: P("rek-2"), t: "0:05" }, { src: P("rek-3"), t: "0:09" }, { src: P("rek-4"), t: "0:13" }]} cap="Готовый ролик в подаче «Кино»: книга с сайта в темноте, герои, цитаты, кнопка «Хочу книгу»" />
+      <${Say} text=${"Сделай рекламный ролик 15–20 секунд для YouTube по ссылке: https://…\nГолос за кадром, язык украинский."} />`,
+  },
+  {
+    menu: "Вставки: свои фото и видео",
+    title: html`Свои фото и видео на вставки`,
+    lead: "Товар, экран, человек, о котором говорите: агент поставит вставку ровно на нужные слова.",
+    body: () => html`
+      <${Kadry} items=${[{ src: P("dima"), t: "Фото", vhod: 1 }, { src: P("rolik-4"), t: "На «Дима Тетервак»" }]}
+        cap="Фото гостя появилось на словах с его именем: плашка перевернулась в фото" />
+      <${Panel} k="1-vstavki" alt="Вставки и слова к ним" cap="«+ добавить» и в поле под файлом слова, на которых показать" />`,
+  },
+  {
+    menu: "Библиотеки агента",
+    title: html`Что уже есть у агента`,
+    lead: "Вместе с агентом ставится библиотека монтажа, шрифты и звуки. Агент сам берёт оттуда, что подходит ролику, а вы можете попросить конкретное.",
+    body: () => html`
+      <div class="grid3">
+        <div class="you"><strong>Библиотека монтажа</strong><span>19 разделов, около 2 400 файлов: переходы, стрелки и линии, курсоры, интерфейс телефона, призывы соцсетей, деньги, цифры и счётчики, графики, 3D, PNG с прозрачным фоном, фоны, текстуры, мемы, звуки.</span></div>
+        <div class="you"><strong>Шрифты</strong><span>118 бесплатных семейств и 16 готовых пар. Свой шрифт добавляется файлом.</span></div>
+        <div class="you"><strong>Звуки</strong><span>Звуки событий: свист, щелчок, удар, появление. Каждый ставится на кадр своего движения.</span></div>
+      </div>
+      <${Shot} src=${P("bib-strelki")} alt="Раздел библиотеки: стрелки и линии" cap="Раздел «Стрелки и линии»" />
+      <${Shot} src=${P("bib-prizyvy")} alt="Раздел библиотеки: призывы и реакции соцсетей" cap="Раздел «Призывы и реакции соцсетей»" />
+      <${Shot} src=${P("bib-png")} alt="Раздел библиотеки: PNG с прозрачным фоном" cap="Раздел «PNG с прозрачным фоном»" />
+      <${Tip} t="Как попросить">В шаге «Подача» отметьте «Стоки и футажи из библиотеки». Или словами в чат: «на словах про деньги поставь падающие купюры из библиотеки», «добавь стрелку к кнопке».<//>`,
+  },
+  {
+    menu: "Голос и говорящая голова",
+    title: html`Голос и говорящая голова`,
+    lead: "Нужен голос за кадром или аватар, который говорит текст: отметьте в панели. Делается через HeyGen или ElevenLabs.",
+    body: () => html`
+      <${Panel} k="1-golos" alt="Отметки голоса за кадром и говорящей головы" cap="Значок «i» рядом подсказывает: это платно, агент покажет цену и сделает после вашего «да»" />
+      <ul class="do">
+        <li>Голос за кадром<small>Агент пишет текст озвучки и показывает вам до генерации. Голос по фразам, чтобы паузы стояли где надо.</small></li>
+        <li>Говорящая голова<small>Аватар HeyGen: ваш цифровой двойник или готовый. Готовое видео агент монтирует, как ваше.</small></li>
+        <li>Свой голос<small>Клон вашего голоса в HeyGen или ElevenLabs.</small></li>
+      </ul>`,
+  },
+  {
+    group: "Стиль движения",
+    menu: "Образец: видео или картинка",
+    title: html`Стиль движения: образец`,
+    lead: "Стиль движения: как едет камера, как входят надписи и графика, какие переходы и эффекты. Его задают тремя путями: образец (видео или картинка), словами или «Подбери сам». Всё это в шаге «Даёшь», в «Ролик-образец».",
+    body: () => html`
+      <${Kadry} items=${[{ src: P("obrazec-stil"), t: "Образец", vhod: 1 }, { src: P("rolik-2"), t: "Ролик" }, { src: P("rolik-5"), t: "Ролик" }, { src: P("rolik-6"), t: "Ролик" }]}
+        cap="Из картинки взяты стеклянные плашки с оранжевой обводкой, горящая главная плашка, диагональные полосы и стрелка роста" />
+      <${Panel} k="1-svoy" alt="Шаг «Даёшь»: образец «Картинка или видео»" cap="«Картинка или видео»: «+» для файла или ссылка на ролик" />
+      <p>Агент переносит стиль целиком: движение, переходы, шрифт, цвета, а не одни цвета.</p>
+      <${Tip} t="Что не переносится">Люди, логотипы и тексты образца в ваш ролик не попадают: только приёмы и вид.<//>`,
+  },
+  {
+    menu: "Образец с Pinterest",
+    title: html`Стиль движения: Pinterest`,
+    lead: "Где взять образец, если своего нет: на Pinterest тысячи постов и роликов с монтажом и графикой.",
+    body: () => html`
+      <${Pic} src="img/sayty/pinterest.jpg" alt="Поиск на Pinterest" box=${{ x: 32.5, y: 63, w: 33, h: 6 }} cap="Pinterest попросит войти: «Войти через Google», бесплатно. За окном входа уже видны результаты поиска" />
+      <ul class="do">
+        <li>Ищите по-английски, так находок больше<small>«motion graphics reels», «reels editing style», «instagram post design», «kinetic typography», «minimal video design», «orange white design».</small></li>
+        <li>Выберите пин, где нравится вид: цвета, плашки, шрифт, движение</li>
+        <li>Дайте агенту<small>Сохраните картинку и перетащите в чат или в панель («Картинка или видео», «+»). Или вставьте ссылку на пин.</small></li>
+      </ul>
+      <${Say} text=${"Смонтируй моё видео в стиле этой картинки: https://pin.it/…\nНравятся светлый фон, стеклянные плашки и оранжевый акцент."} />`,
+  },
+  {
+    menu: "whatships, recent.design и «Подбери сам»",
+    title: html`Стиль движения: библиотеки роликов`,
+    lead: "Две библиотеки роликов запусков продуктов: whatships.com и recent.design (раздел Launch Videos). Настоящий монтаж с графикой, текстом и движением. Выбрать можно самому или попросить агента.",
+    body: () => html`
+      <${Shot} src="img/sayty/whatships.jpg" alt="Сайт whatships.com" cap="whatships.com: ролики запусков, сверху разделы, например Motion и Design" />
+      <h4>Агент подберёт сам</h4>
+      <${Panel} k="1-podbor" alt="Подбор образцов из библиотек роликов" cap="«Подбери сам», потом «Подобрать»: агент смотрит ваше видео и показывает подходящие ролики из обеих библиотек, под каждым подписано, откуда. Здесь выбран VEED" />
+      <ul class="do">
+        <li>Нажмите на ролик, который нравится<small>«Смотреть целиком» откроет его, «Показать другие» даст ещё.</small></li>
+        <li>Под каждым агент пишет, почему он подходит</li>
+      </ul>
+      <h4>Выбрать самому</h4>
+      <${Panel} k="1-sayt" alt="Образец: выберу на сайте" cap="«Выберу на сайте»: две кнопки, whatships.com и recent.design. Найдите ролик и вставьте ссылку в поле" />
+      <p>recent.design: <${A} href="https://recent.design/launch-videos">recent.design/launch-videos<//>, сверху разделы AI, Design, Productivity и другие.</p>`,
+  },
+  {
+    menu: "Образец словами",
+    title: html`Стиль движения: словами`,
+    lead: "Нет картинки и ролика: опишите словами настроение, цвета, движение, на что похоже.",
+    body: () => html`
+      <${Panel} k="1-slova" alt="Образец словами" cap="«Словами»: агент сам подберёт приёмы под описание" />
+      <${Kadry} shir items=${[{ src: P("veb-2"), t: "«спокойно, как вебинар, меня в кружочке»" }, { src: P("veb-3"), t: "наезд и подсветка на слайде" }]} cap="Вебинар собран по словам: спокойное движение, наезд и подсветка на важном, кружок рядом" />`,
+  },
+  {
+    group: "Панель и выбор",
+    menu: "Панель справа",
+    title: html`Панель справа`,
+    lead: "Агент сам открывает свою панель справа от чата. В ней семь шагов: первые четыре вы проходите сами, на последних трёх агент показывает план, пробу и ролик.",
+    body: () => html`
+      <${Panel} k="1-iz-chata" alt="Панель: метка «Взято из чата»" cap="Что вы написали в чат, агент сам ставит в панель с меткой «Взято из чата». Шаг заново нажимать не нужно" />
+      <div class="grid4">
+        <div class="you"><span class="k">01</span><strong>Даёшь</strong><span>Видео, ссылка, образец, вставки, голос.</span></div>
+        <div class="you"><span class="k">02</span><strong>Куда</strong><span>Площадка и формат.</span></div>
+        <div class="you"><span class="k">03</span><strong>Вид</strong><span>Цвета, шрифты или ваш бренд.</span></div>
+        <div class="you"><span class="k">04</span><strong>Подача</strong><span>Как стоит человек, какие вставки.</span></div>
+        <div class="you"><span class="k">05</span><strong>План</strong><span>Что агент вырежет и ускорит.</span></div>
+        <div class="you"><span class="k">06</span><strong>Проба</strong><span>Несколько секунд в этом виде.</span></div>
+        <div class="you"><span class="k">07</span><strong>Ролик</strong><span>Готовый ролик и правки.</span></div>
+      </div>
+      <p>Полоски под заголовком и «Назад» открывают прошлые шаги, «Помощь» коротко объясняет панель. Писать в чат можно всегда: правка в чате то же, что правка в панели.</p>
+      <h4>Где откроется панель</h4>
+      <div class="grid3">
+        <div class="you"><strong>Приложение Claude, Code</strong><span>Справа от чата, во встроенном браузере. Спросит, можно ли открыть: «Разрешить».</span></div>
+        <div class="you"><strong>Терминал, VS Code, Cursor</strong><span>Браузера справа нет: панель откроется в обычном браузере отдельным окном, поставьте его рядом. В VS Code можно и внутри: ⌘⇧P (Windows Ctrl+Shift+P), «Simple Browser: Show», адрес от агента.</span></div>
+        <div class="you"><strong>claude.ai в браузере</strong><span>Агент там не работает. Только Claude на компьютере.</span></div>
+      </div>
+      <${Warn} t="Панель не открылась">Агент сам скажет и даст адрес: откройте его в любом браузере. А пока пишите всё ему в чат, шаги пойдут там.<//>`,
+  },
+  {
+    menu: "Куда и формат",
+    title: html`Куда выкладываете`,
+    lead: "От площадки зависит форма кадра и где её кнопки закрывают картинку: туда агент не ставит текст.",
+    body: () => html`
+      <${Panel} k="2-kuda" alt="Шаг «Куда»" cap="Reels, TikTok, Shorts и Сторис 9:16, лента Instagram 4:5, YouTube 16:9. «Другое»: свой формат, в том числе 1:1, 3:4 и 4:3" />
+      <${Kadry} shir items=${[{ src: P("veb-1"), t: "YouTube 16:9: вебинар" }, { src: P("rek-4"), t: "YouTube 16:9: реклама" }]} />
+      <${Tip} t="Что за видео">Поле под площадками можно пропустить. Напишете «вебинар» или «реклама», агент учтёт это в подаче.<//>`,
+  },
+  {
+    menu: "Вид: цвета",
+    title: html`Цвета надписей`,
+    lead: "Плашка под надписью и цвет текста на ней. Готовые пары или свои цвета.",
+    body: () => html`
+      <${Panel} k="3-palitra" alt="Цвета надписей и кнопка своих цветов" cap="Шаг «Вид». Нажмите пару цветов. «+»: свои цвета плашки и текста" />
+      <${Tip} t="Образец и движение">Есть образец: цвета и шрифт агент берёт из него, здесь их можно поменять, а «Показать превью» соберёт 3 секунды вашего видео в этом виде. Образца нет: движение агент подберёт сам под ваше видео.<//>`,
+  },
+  {
+    menu: "Вид: шрифт",
+    title: html`Шрифт`,
+    lead: "16 пар шрифтов: первый для крупных слов, второй для субтитров. Каждая пара сразу написана живой фразой, видно, как будет в ролике.",
+    body: () => html`
+      <${Panel} k="3-shrift" alt="Пары шрифтов и «+ Свой шрифт»" cap="«+ Свой шрифт»: файл шрифта или его название. Платный шрифт пришлите файлом" />
+      <p>Нравится вид: «Беру так» внизу панели.</p>`,
+  },
+  {
+    menu: "Своя дизайн-система",
+    title: html`Своя дизайн-система`,
+    lead: "Ваш бренд: брендбук, логотип, шрифты, цвета, скрины или ссылка на сайт. Дальше все ролики будут в нём.",
+    body: () => html`
+      <${Kadry} items=${[{ src: P("obrazec-stil"), t: "Что дали", vhod: 1 }, { src: P("rolik-5"), t: "Что вышло" }]} />
+      <${Panel} k="3-sistema" alt="Что агент взял из бренда" cap="«Своя дизайн-система», файлы и «Разобрать». Агент показывает, что взял: 5 цветов, шрифт Gilroy, приметы стиля. Потом «Беру эту систему»" />
+      <${Kadry} shir items=${[{ src: P("rek-sayt"), t: "Сайт: красный, Oswald", vhod: 1 }, { src: P("rek-3"), t: "Ролик в цветах сайта" }]} cap="Дизайн-система берётся и с сайта: в рекламе книги агент взял её цвета и шрифты по ссылке" />`,
+  },
+  {
+    menu: "A-roll и B-roll: перебивки",
+    title: html`A-roll и B-roll`,
+    lead: "A-roll: вы в кадре, говорите в камеру. B-roll, или перебивки: то, что показывается поверх вашего голоса. Экран продукта, фото, футаж, картинка со стока.",
+    body: () => html`
+      <h4>Тот же момент без перебивки и с ней</h4>
+      <${Kadry} items=${[{ src: P("bez-perebivki"), t: "A-roll: только человек", vhod: 1 }, { src: P("rolik-4"), t: "B-roll: фото гостя" }]}
+        cap="На словах «Дима Тетервак» поверх голоса встаёт фото гостя, а говорящий уходит в окно в углу" />
+      <${Kadry} shir items=${[{ src: P("veb-vhod"), t: "A-roll: запись Зума", vhod: 1 }, { src: P("veb-1"), t: "B-roll: слайд крупно" }]}
+        cap="В вебинаре перебивка это сам слайд: крупно, с подсветкой нужного, а вы в кружке рядом" />
+      <h4>Какие бывают перебивки</h4>
+      <div class="grid2">
+        <div class="you"><strong>Экран продукта</strong><span>Сайт, приложение, сервис. Агент сам снимает его по ссылке.</span></div>
+        <div class="you"><strong>Свои фото и видео</strong><span>Товар, процесс, человек, о котором говорите. Подпишите, на каких словах.</span></div>
+        <div class="you"><strong>Футажи из библиотеки монтажа</strong><span>Стрелки, деньги, курсоры, интерфейс телефона, 3D, PNG. Уже стоят вместе с агентом.</span></div>
+        <div class="you"><strong>Стоки: видео и фото по смыслу</strong><span>Бесплатные кадры со стока Pixabay под ваши слова. Только если отметите их.</span></div>
+      </div>
+      <${Panel} k="4-vstavki" alt="Вставки в шаге «Подача»" cap="Шаг «Подача», «Вставки»: отметьте, откуда брать перебивки. Можно несколько" />
+      <${Tip} t="Стоки">Когда вы впервые отметите стоки, агент один раз попросит бесплатный ключ Pixabay: войти на pixabay.com, открыть страницу pixabay.com/api/docs и прислать ключ из строки key в чат. Агент сохранит его у вас на компьютере. Не хотите заводить: берите свои вставки и футажи из библиотеки.<//>`,
+  },
+  {
+    menu: "Подача: как стоит человек",
+    title: html`Подача`,
+    lead: "Как вы стоите в кадре и сколько места отдаётся показу. Не знаете: «Реши сам», агент подберёт по видео.",
+    body: () => html`
+      <div class="manery">
+        <div class="manera"><img class="sh" src="img/panel/podacha-polnyy.jpg" alt="Схема: на весь кадр" loading="lazy" /><img src=${P("rolik-2")} alt="Пример: на весь кадр" loading="lazy" /><p><b>На весь кадр</b>Вы крупно, графика поверх. Хорошо, когда главное это вы и ваши слова.</p></div>
+        <div class="manera"><img class="sh" src="img/panel/podacha-krujok.jpg" alt="Схема: кружок" loading="lazy" /><img class="shir" src=${P("veb-2")} alt="Пример: кружок" loading="lazy" /><p><b>Кружок</b>Лицо в круге, вокруг показ: слайды, экран, цифры. Как в вебинаре.</p></div>
+        <div class="manera"><img class="sh" src="img/panel/podacha-split.jpg" alt="Схема: сплит" loading="lazy" /><img src=${P("rolik-4")} alt="Пример: сплит" loading="lazy" /><p><b>Сплит</b>На ключевых словах ваше видео уезжает, рядом показ, потом возвращается.</p></div>
+        <div class="manera"><img class="sh" src="img/panel/podacha-vyrezka.jpg" alt="Схема: вырезка" loading="lazy" /><p><b>Вырезка</b>Из горизонтального видео или Зума агент вырезает вас в вертикаль, а освободившееся место отдаёт графике.</p></div>
+      </div>
+      <${Panel} k="4-podacha" alt="Шаг «Подача»" cap="Выберите подачу, ниже вставки. Потом «Монтируй». Смешивать можно: агент меняет подачу по ходу ролика" />`,
+  },
+  {
+    group: "Агент работает",
+    menu: "План нарезки",
+    title: html`План нарезки`,
+    lead: "Дальше работает агент, а вы смотрите. Первая остановка: план, что он вырежет, ускорит и переставит.",
+    body: () => html`
+      <${Panel} k="5-rabota" box=${false} alt="Ход работы в панели" cap="Пока агент работает, панель показывает, что он делает" />
+      <${Panel} k="5-plan" alt="План нарезки" cap="Было 0:18, станет 0:11. Идея ролика и по шагам: что вырезать и почему" />
+      <ul class="do">
+        <li>Согласны: «Да, режь»</li>
+        <li>Не так: напишите в поле над кнопками и нажмите «Правка»<small>Например, «верни фразу про цену».</small></li>
+      </ul>`,
+  },
+  {
+    menu: "Проба",
+    title: html`Проба`,
+    lead: "Несколько секунд ролика в выбранном виде. Утверждённая проба становится образцом всего ролика.",
+    body: () => html`
+      <${Panel} k="6-proba" alt="Проба на несколько секунд" cap="Проба 3 секунды: плашки, иконка микрофона, субтитры. «Да, весь так» или «Правка»" />
+      <${Why} t="Зачем проба">Проверить вид на трёх секундах быстрее, чем пересобирать весь ролик. После «Да, весь так» те же цвета, шрифты, приёмы и субтитры идут до конца.<//>`,
+  },
+  {
+    menu: "Готовый ролик",
+    title: html`Готовый ролик`,
+    lead: "Перед показом агент сам смотрит ролик как критик и чинит, что нашёл. Если что-то осталось, честно перечислит в «Что ещё можно поправить».",
+    body: () => html`
+      <${Panel} k="7-rolik" alt="Готовый ролик в панели" cap="Ролик, «Готово» или «Правка», «Показать в папке»" />
+      <${Kadry} items=${[1, 2, 3, 4, 5, 6].map((n) => ({ src: P("rolik-" + n), t: ["0:00", "0:02", "0:03", "0:04", "0:07", "0:09"][n - 1] }))} cap="Готовый ролик по кадрам" />
+      <ul class="do">
+        <li>Ролики лежат в домашней папке, в папке Roliki<small>У каждого своя папка с датой и названием, готовый файл <code>gotovo/rolik.mp4</code>, рядом обложка <code>oblozhka.jpg</code>.</small></li>
+        <li>Тяжелее 45 МБ: рядом лёгкая копия <code>rolik_telefon.mp4</code><small>Для Телеграма и телефона.</small></li>
+      </ul>`,
+  },
+  {
+    menu: "Правки",
+    title: html`Правки`,
+    lead: "Всё, что хочется поменять, пишите словами: в поле правки в панели или в чат.",
+    body: () => html`
+      <${Panel} k="6-pravka" alt="Правка словами в панели" cap="Напишите правку и нажмите «Правка»" />
+      <${Chat} who="Пример правки в чате" msgs=${[{ t: "субтитры выше, а на 8-й секунде покажи мой логотип" }, { a: 1, t: "Подниму субтитры выше и поставлю логотип на 8-й секунде. Пересобираю." }]} />
+      <ul class="do">
+        <li>Агент одной строкой скажет, что поменяет<small>Если правку можно понять двумя способами, покажет кадры с вариантами.</small></li>
+        <li>Меняет только то, о чём просили, и снова проверяет ролик</li>
+        <li>Правку на все ролики запоминает<small>Цвет, шрифт, музыка, мат в субтитрах: следующий ролик сразу будет так. Поменять бренд целиком: «начать знакомство заново».</small></li>
+        <li>Вопрос не значит «убери»<small>Спросите «а зачем тут это?»: агент объяснит замысел и предложит варианты.</small></li>
+      </ul>`,
+  },
+  {
+    menu: "Несколько роликов сразу",
+    title: html`Несколько роликов сразу`,
+    lead: "Одним сообщением можно попросить несколько: например, по образцу, по ссылке на продукт и по картинке. Каждый ролик в панели своей вкладкой.",
+    body: () => html`
+      <${Panel} k="8-vkladki" alt="Вкладки роликов в панели" cap="Вкладки сверху панели. Красная точка: этот ролик ждёт вас" />`,
+  },
+  {
+    group: "Помощь",
+    menu: "Если что-то пошло не так",
+    title: html`Если не так`,
+    lead: "Самое частое и что делать.",
+    body: () => html`<div class="faq">
+      <details><summary>Установка остановилась</summary><p>Напишите «продолжай установку»: агент посмотрит, что уже стоит, и доставит остальное. Не ставится программа: он скажет простыми словами, что скачать и нажать.</p></details>
+      <details><summary>GitHub показал 404 после «Authorize»</summary><p>В браузере открыт другой аккаунт GitHub. Войдите тем, на который пришло приглашение, и напишите агенту «войди в GitHub заново».</p></details>
+      <details><summary>HeyGen просит Authenticate</summary><p>Не нажимайте. Напишите агенту «подключи HeyGen заново через Терминал»: он запустит вход, а вы войдёте в браузере.</p></details>
+      <details><summary>Агент не отзывается на «монтажёр»</summary><p>Начните новую сессию в Code и напишите ещё раз.</p></details>
+      <details><summary>Панель закрылась или не открылась</summary><p>Напишите агенту «открой панель». Не открывается: агент даст адрес, откройте его в любом браузере, а пока пишите ему в чат. Всё, что вы выбрали, сохранено.</p></details>
+      <details><summary>Сборка долгая или остановилась</summary><p>Закройте лишние программы и вкладки браузера, агент соберёт бережнее. Ролик на 10 минут на Маке с M собирается около получаса, на слабом ноутбуке дольше. Агент скажет об этом заранее.</p></details>
+      <details><summary>Закончился лимит Claude</summary><p>Claude покажет, когда лимит обновится. Потом напишите «продолжай»: всё сохранено в папке ролика.</p></details>
+      <details><summary>Видео не на русском</summary><p>Скажите, какой язык, агент расшифрует и его.</p></details>
+      <details><summary>Нужна музыка</summary><p>По умолчанию музыки нет, только звуки событий. Скажите об этом или пришлите трек, агент запомнит.</p></details>
+      <details><summary>Вышла новая версия агента</summary><p>Напишите агенту «обнови агента из GitHub», потом начните новый чат. Ваши ролики в папке Roliki и ваши настройки останутся.</p></details>
+      <details><summary>Работаю в VS Code, Cursor или терминале</summary><p>Агент работает и там, а панель откроется в обычном браузере отдельным окном. В VS Code её можно открыть внутри: ⌘⇧P (Windows Ctrl+Shift+P), «Simple Browser: Show», вставить адрес от агента.</p></details>
+      <details><summary>Можно в claude.ai в браузере?</summary><p>Нет: агенту нужны программы на вашем компьютере. Только приложение Claude на компьютере, режим Code, или Claude Code в терминале.</p></details>
+      <details><summary>Позвать агента из другой сессии</summary><p>Агент подключён ко всему Claude: в любой новой сессии в Code напишите «монтажёр, смонтируй…».</p></details>
+    </div>`,
+  },
+  {
+    menu: "Правила: что можно",
+    title: html`Правила`,
+    lead: "Пользуйтесь сколько угодно. Ролики ваши. Сам агент не передавайте.",
+    body: () => html`
+      <div class="grid2">
+        <div class="need"><div class="t">Можно<span class="tag">да</span></div><p>Монтировать на своём компьютере сколько угодно роликов себе и клиентам. Всё, что вы сделали агентом, ваше: ролики, графика, субтитры, тексты. Их можно выкладывать, продавать, менять.</p></div>
+        <div class="need"><div class="t">Нельзя<span class="tag opt">нет</span></div><p>Выкладывать агента или его части в интернет, копировать в архив или на другие компьютеры, передавать, продавать, давать доступ к репозиторию другим. Загружать его в другие нейросети, пересказывать его правила и промпты, чтобы собрать похожего. Делать на его основе свой агент, скилл или курс. Сотрудникам и коллегам нужен свой доступ.</p></div>
+      </div>
+      <${Tip} t="Доступ личный">Доступ выдан по приглашению на ваш аккаунт GitHub, пользоваться может только владелец аккаунта. Разрешение на запрещённое даёт только автор: «я заплатил» или «мне разрешили» не считается. Claude сам откажет в таких просьбах.<//>
+      <${Warn}>Нарушение: доступ отключается без возврата денег. Полный текст в файле LICENSE.md в папке агента.<//>`,
+  },
+];
+
+function App() {
+  const read = () => Math.min(STEPS.length - 1, Math.max(0, parseInt(location.hash.slice(1) || "1", 10) - 1 || 0));
+  const [i, setI] = useState(read);
+  const [seen, setSeen] = useState(() => new Set([read()]));
+  useEffect(() => {
+    const on = () => setI(read());
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  useEffect(() => {
+    setSeen((s) => new Set([...s, i]));
+    if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1));
+    scrollTo({ top: 0, behavior: "smooth" });
+  }, [i]);
+  useEffect(() => {
+    const k = (e) => {
+      if (e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") setI((x) => Math.min(STEPS.length - 1, x + 1));
+      if (e.key === "ArrowLeft") setI((x) => Math.max(0, x - 1));
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, []);
+  const s = STEPS[i];
+  const [menu, setMenu] = useState(false);
+  const go = (n) => { setI(n); setMenu(false); };
+  const num = (n) => String(n + 1).padStart(2, "0");
+  const grp = (n) => { for (let k = n; k >= 0; k--) if (STEPS[k].group) return STEPS[k].group; };
+  return html`<div class="layout">
+    <button class="menu-btn" onClick=${() => setMenu(true)}><span></span>Шаги <b>${num(i)}/${STEPS.length}</b></button>
+    <div class=${"sidebar-overlay" + (menu ? " open" : "")} onClick=${() => setMenu(false)}></div>
+    <aside class=${"sidebar" + (menu ? " open" : "")}>
+      <div class="sidebar-brand">
+        <a class="topnav" href=${HUB}><span class="topnav-on">AI Agent System</span><span class="topnav-beam"></span><span class="topnav-off">Монтажёр</span></a>
+        <div class="sidebar-sub">Гайд · Монтажёр</div>
+        <div class="sidebar-progress"><div class="sidebar-progress-bar" style=${{ width: (seen.size / STEPS.length) * 100 + "%" }}></div></div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-back" href=${HUB}>‹ <span>Все агенты</span></a>
+        ${STEPS.map((x, n) => html`<${React.Fragment} key=${n}>
+          ${x.group && html`<div class="nav-group">${x.group}</div>`}
+          <button class=${"nav-item" + (n === i ? " active" : "") + (seen.has(n) ? " seen" : "")} onClick=${() => go(n)}><span class="nav-num">${num(n)}</span><span>${x.menu}</span></button>
+        <//>`)}
+      </nav>
+      <div class="sidebar-foot">© 2026 · Система AI-агентов</div>
+    </aside>
+    <main class="main"><div class="wrap">
+      ${i === 0 && html`<header class="hero">
+        <div class="eyebrow">Монтажёр · AI-монтаж · Гайд</div>
+        <h1 class="hero-title">Монтажёр<span class="hero-sub"><span class="hl">с нуля</span> до готового ролика</span></h1>
+        <p class="hero-lead">Для тех, кто первый раз видит Claude: как поставить агента, что ему дать и как править ролик. Всё для работы он ставит сам.</p>
+        <div class="hero-facts">
+          <div class="fact"><div class="fact-k">Где работает</div><div class="fact-v">В приложении Claude на компьютере, режим Code</div></div>
+          <div class="fact"><div class="fact-k">Установка</div><div class="fact-v">20–40 минут, один раз. Ставит агент</div></div>
+          <div class="fact"><div class="fact-k">От вас</div><div class="fact-v">Пароль от компьютера и «подтвердить» в браузере</div></div>
+        </div>
+      </header>`}
+      <div class="glass bar">
+        <button class="arrow" disabled=${i === 0} onClick=${() => go(i - 1)} aria-label="Назад">←</button>
+        <div class="track">${STEPS.map((x, n) => html`<button key=${n} aria-label=${x.menu} class=${(n <= i || seen.has(n) ? "seen " : "") + (n === i ? "on" : "")} onClick=${() => go(n)}></button>`)}</div>
+        <button class="arrow" disabled=${i === STEPS.length - 1} onClick=${() => go(i + 1)} aria-label="Дальше">→</button>
+        <div class="count"><b>${num(i)}</b> / ${STEPS.length}</div>
+      </div>
+      <article class="glass step" key=${i}>
+        <div class="eyebrow">Шаг ${num(i)} · ${grp(i)}</div>
+        <h2>${s.title}</h2>
+        <p class="lead">${s.lead}</p>
+        ${s.body()}
+        <div class="nav">
+          ${i > 0 && html`<button class="btn btn-ghost" onClick=${() => go(i - 1)}>← Назад</button>`}
+          ${i < STEPS.length - 1 && html`<button class="btn" onClick=${() => go(i + 1)}>Дальше: ${STEPS[i + 1].menu}<i>→</i></button>`}
+        </div>
+      </article>
+      <footer class="foot"><span>Монтажёр · AI-монтаж</span><span>Гайд по установке и первому ролику</span></footer>
+    </div></main>
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
+</body>
+</html>
